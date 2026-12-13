@@ -12,10 +12,8 @@ const SELLER = "0x" + "ab".repeat(20);
 const offer = (over = {}) => ({ scheme: "exact", network: TERMS.network, asset: TERMS.asset, amount: "5000", payTo: SELLER, maxTimeoutSeconds: 300, extra: { name: "USD Coin", version: "2" }, ...over });
 const required = (url, o) => ({ x402Version: 2, error: "payment required", resource: { url }, accepts: [o] });
 const answer402 = (url, o) => new Response("{}", { status: 402, headers: { "payment-required": encodePaymentRequiredHeader(required(url, o)) } });
-const result = (recommendation, shown = SELLER) => ({ recommendation, summary: "because", checks: [
-  { name: "x402.requirement_1", evidence: `scheme=exact ; network=${TERMS.network} ; amount=5000 atomic` },
-  { name: "x402.payTo_1", evidence: `${shown.slice(0, 10)}…${shown.slice(-6)}` },
-] });
+const result = (recommendation, shown = SELLER) => ({ recommendation, summary: "because", checks: [],
+  offer: { network: TERMS.network, asset: TERMS.asset.toLowerCase(), pay_to: shown } });
 
 function setup({ verdict = "proceed", shown, price = {}, preflight = {}, down = false, options = {} } = {}) {
   const asked = [], paidSeller = [], events = [];
@@ -64,6 +62,12 @@ test("a recipient other than the one Preflight was shown stops the payment", asy
   await assert.rejects(s.pay("https://swap.example/"), /recipient differs/);
   assert.equal(s.paidSeller.length, 0);
   await setup({ shown: "0x" + "cd".repeat(20), options: { checkRecipient: false } }).pay("https://swap.example/");
+});
+
+test("an address that only looks alike is another address; letter case is not", async () => {
+  const alike = SELLER.slice(0, 10) + "0".repeat(26) + SELLER.slice(-6);
+  await assert.rejects(setup({ shown: alike }).pay("https://look.example/"), /recipient differs/);
+  await setup({ shown: "0x" + "AB".repeat(20) }).pay("https://case.example/");
 });
 
 test("Preflight unreachable: allowed by default, blocked if asked, never remembered", async () => {

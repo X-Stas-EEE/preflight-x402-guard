@@ -1,6 +1,6 @@
 {
   "name": "preflight-x402-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks an unfamiliar x402 seller with Preflight before your agent pays it, and stops the payment on do_not_pay.",
   "type": "module",
   "exports": "./src/guard.mjs",

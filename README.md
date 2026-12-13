@@ -31,7 +31,7 @@ The guard signs only for Preflight's recipient, in USDC on Base, up to $0.01 per
 
 Preflight reads the seller's payment request without paying it and checks the recipient, price stability, TLS, the domain's age and registration, and who else is paid at the same wallet. It cannot tell whether what you buy is any good.
 
-The guard also stops the payment when the recipient you are about to pay differs from the one that address showed to Preflight (compared by the first 8 and last 6 hex digits, on the same network).
+The guard also stops the payment when the recipient you are about to pay differs from the one that address showed to Preflight (the whole address, for the same network and token).
 
 ## When no check can be made
 

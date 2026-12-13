@@ -5,7 +5,7 @@ import { x402Client } from "@x402/core/client";
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 export const TERMS = Object.freeze({
   endpoint: "https://preflight.bruev.com/v1/check/seller",
@@ -46,14 +46,13 @@ function priceOf(selected) {
   return BigInt(raw);
 }
 
-/** True when Preflight was shown a different recipient than the one you are about to pay. */
+/** True when Preflight was shown a different recipient than the one you are about to pay for the same asset. */
 function recipientDiffers(result, selected) {
-  const line = (name) => result.checks?.find((c) => c?.name === name)?.evidence ?? "";
-  const network = /(?:^|; )network=([^ ;]+)/.exec(line("x402.requirement_1"))?.[1];
-  const shown = /^(0x[0-9a-fA-F]{8})…([0-9a-fA-F]{6})$/.exec(line("x402.payTo_1"));
-  const mine = String(selected?.payTo ?? "").toLowerCase();
-  if (!shown || network !== selected?.network || !mine) return false;
-  return !(mine.startsWith(shown[1].toLowerCase()) && mine.endsWith(shown[2].toLowerCase()));
+  const seen = result.offer;
+  if (typeof seen?.pay_to !== "string" || seen.network !== selected?.network || !same(seen.asset, selected?.asset)) return false;
+  const mine = String(selected?.payTo ?? "");
+  // hex addresses ignore letter case; others (base58) do not
+  return mine.startsWith("0x") ? !same(mine, seen.pay_to) : mine !== seen.pay_to;
 }
 
 export function preflightGuard(client, {
